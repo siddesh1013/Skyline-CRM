@@ -1,0 +1,713 @@
+
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}
+    {% if kind == 'tasks' %}
+        Follow-ups
+    {% elif kind == 'leads' %}
+        Sales leads
+    {% else %}
+        Customers
+    {% endif %}
+    | Skyline CRM
+{% endblock %}
+
+{% block breadcrumb %}
+    {% if kind == 'tasks' %}
+        Follow-ups
+    {% elif kind == 'leads' %}
+        Sales leads
+    {% else %}
+        Customers
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            RELATIONSHIP MANAGEMENT
+        </div>
+
+        {% if kind == 'customers' %}
+
+            <h1>Customers</h1>
+            <p>Manage your customer relationships and contact information.</p>
+
+        {% elif kind == 'leads' %}
+
+            <h1>Sales leads</h1>
+            <p>Track sales opportunities and manage your pipeline.</p>
+
+        {% else %}
+
+            <h1>Follow-ups</h1>
+            <p>Organize customer activities and upcoming tasks.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        {% if kind == 'leads' %}
+
+        <div class="kanban-view-switch">
+
+            <a href="{% url 'records' 'leads' %}?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ page_obj.number }}"
+               class="kanban-view-option active"
+               aria-current="page">
+
+                <svg width="18" height="18"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <path d="M3 9H21M3 14H21M9 4V20"/>
+
+                </svg>
+
+                Table
+
+            </a>
+
+            <a href="{% url 'kanban' %}"
+               class="kanban-view-option">
+
+                <svg width="18" height="18"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+
+                    <rect x="3" y="4" width="5" height="16" rx="1"/>
+                    <rect x="10" y="4" width="5" height="11" rx="1"/>
+                    <rect x="17" y="4" width="4" height="14" rx="1"/>
+
+                </svg>
+
+                Kanban
+
+            </a>
+
+        </div>
+
+        <a class="btn btn-outline-secondary d-flex align-items-center gap-2"
+           href="{% url 'export_leads' %}?q={{ q|urlencode }}&amp;status={{ status|urlencode }}">
+
+            <svg width="18" height="18" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+
+                <path d="M12 3V15M7 10L12 15L17 10"/>
+                <path d="M4 16V21H20V16"/>
+
+            </svg>
+
+            Export CSV
+
+        </a>
+
+        {% endif %}
+
+        <a class="btn btn-primary d-flex align-items-center gap-2"
+           href="{% url 'create' kind %}">
+
+            <svg width="18" height="18" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="2" aria-hidden="true">
+
+                <path d="M12 5V19M5 12H19"/>
+
+            </svg>
+
+            Add {{ singular|lower }}
+
+        </a>
+
+    </div>
+
+</div>
+
+<section class="panel records-panel">
+
+    <div class="records-header d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h2>
+                {% if kind == 'customers' %}
+                    Customer directory
+                {% elif kind == 'leads' %}
+                    Sales opportunities
+                {% else %}
+                    Task management
+                {% endif %}
+            </h2>
+
+            <p class="records-description mb-0">
+                Browse and manage your workspace records.
+            </p>
+
+        </div>
+
+        <span class="records-count tag">
+            {{ page_obj.paginator.count }} matching record{{ page_obj.paginator.count|pluralize }}
+        </span>
+
+    </div>
+
+    <form method="get" class="records-toolbar row g-3 mb-4 align-items-end">
+
+        <div class="col-lg-5 col-md-6">
+
+            <label class="form-label" for="q">
+                Search
+            </label>
+
+            <div class="records-search">
+
+                <svg width="19" height="19" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7" stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M16 16L21 21"/>
+
+                </svg>
+
+                <input type="search"
+                       id="q"
+                       name="q"
+                       value="{{ q }}"
+                       placeholder="Search {{ kind }}..."
+                       class="form-control">
+
+            </div>
+
+        </div>
+
+        {% if choices %}
+
+        <div class="col-lg-3 col-md-3">
+
+            <label class="form-label" for="status">
+                Status
+            </label>
+
+            <select id="status"
+                    class="form-select"
+                    name="status">
+
+                <option value="">All statuses</option>
+
+                {% for key, label in choices %}
+
+                <option value="{{ key }}"
+                        {% if key == status %}selected{% endif %}>
+                    {{ label }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        {% endif %}
+
+        <div class="col-auto">
+
+            <div class="d-flex gap-2">
+
+                <button type="submit"
+                        class="btn btn-primary d-flex align-items-center gap-2">
+
+                    <svg width="17" height="17"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.7" stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M3 4H21L14 12V20L10 18V12Z"/>
+
+                    </svg>
+
+                    Filter
+
+                </button>
+
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'records' kind %}">
+                    Reset
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="table-responsive records-table-container">
+
+        <table class="table records-table align-middle table-hover mb-0" role="table" aria-label="{{ singular }} records">
+
+            <thead role="rowgroup">
+
+                <tr role="row">
+
+                    {% if kind == 'customers' %}
+
+                        <th scope="col" role="columnheader">Customer</th>
+                        <th scope="col" role="columnheader">Company</th>
+                        <th scope="col" role="columnheader">Email address</th>
+                        <th scope="col" role="columnheader">City</th>
+
+                    {% elif kind == 'leads' %}
+
+                        <th scope="col" role="columnheader">Sales lead</th>
+                        <th scope="col" role="columnheader">Customer</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader">Deal value</th>
+
+                    {% else %}
+
+                        <th scope="col" role="columnheader">Task</th>
+                        <th scope="col" role="columnheader">Related lead</th>
+                        <th scope="col" role="columnheader">Due date</th>
+                        <th scope="col" role="columnheader">Status / priority</th>
+
+                    {% endif %}
+
+                    <th scope="col" role="columnheader">Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody role="rowgroup">
+
+                {% for obj in page_obj %}
+
+                <tr role="row">
+
+                    {% if kind == 'customers' %}
+
+                    <td role="cell">
+
+                        <div class="record-identity d-flex align-items-center gap-3">
+
+                            <div class="customer-avatar" aria-hidden="true">
+                                {{ obj.name|first|upper }}
+                            </div>
+
+                            <div class="record-identity-text">
+
+                                <a class="record-link"
+                                   href="{% url 'detail' kind obj.pk %}">
+                                    {{ obj.name }}
+                                </a>
+
+                                <small class="record-subtitle d-block">
+                                    Customer
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Company</span>
+                        <div class="record-card-value">{{ obj.company|default:'—' }}</div>
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Email address</span>
+                        <div class="record-card-value">{{ obj.email|default:'—' }}</div>
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">City</span>
+                        <div class="record-card-value">{{ obj.city|default:'—' }}</div>
+                    </td>
+
+                    {% elif kind == 'leads' %}
+
+                    <td role="cell">
+
+                        <div class="record-identity d-flex align-items-center gap-3">
+
+                            <div class="record-icon" aria-hidden="true">
+
+                                <svg width="20" height="20"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <path d="M3 3V21H21"/>
+                                    <path d="M7 15L12 10L16 14L21 6"/>
+                                    <path d="M15 6H21V12"/>
+
+                                </svg>
+
+                            </div>
+
+                            <div class="record-identity-text">
+
+                                <a class="record-link"
+                                   href="{% url 'detail' kind obj.pk %}">
+                                    {{ obj.title }}
+                                </a>
+
+                                <small class="record-subtitle d-block">
+                                    Sales opportunity
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Customer</span>
+                        <div class="record-card-value">{{ obj.customer.name }}</div>
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Status</span>
+                        <div class="record-card-value">
+                            <span class="status status-{{ obj.status }}">
+                            {{ obj.get_status_display }}
+                        </span>
+                        </div>
+                    </td>
+
+                    <td role="cell" class="record-value">
+                        <span class="record-card-label" aria-hidden="true">Deal value</span>
+                        <div class="record-card-value">₹{{ obj.value|floatformat:2|intcomma }}</div>
+                    </td>
+
+                    {% else %}
+
+                    <td role="cell">
+
+                        <div class="record-identity d-flex align-items-center gap-3">
+
+                            <div class="record-icon" aria-hidden="true">
+
+                                <svg width="20" height="20"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+
+                                    <rect x="3" y="5"
+                                          width="18" height="16" rx="2"/>
+
+                                    <path d="M7 3V7M17 3V7M3 10H21"/>
+                                    <path d="M8 15L11 18L16 13"/>
+
+                                </svg>
+
+                            </div>
+
+                            <div class="record-identity-text">
+
+                                <a class="record-link"
+                                   href="{% url 'detail' kind obj.pk %}">
+                                    {{ obj.title }}
+                                </a>
+
+                                <small class="record-subtitle d-block">
+                                    Follow-up activity
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Related lead</span>
+                        <div class="record-card-value">{{ obj.lead.title }}</div>
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Due date</span>
+                        <div class="record-card-value">
+                            <span class="record-date">
+                            {{ obj.due_date|date:'d M Y' }}
+                        </span>
+
+                        {% if obj.status == 'open' and obj.due_date < today %}
+
+                        <small class="overdue-label d-block">
+                            Overdue
+                        </small>
+
+                        {% endif %}
+                        </div>
+                    </td>
+
+                    <td role="cell">
+                        <span class="record-card-label" aria-hidden="true">Status / priority</span>
+                        <div class="record-card-value">
+                            <span class="status status-{{ obj.status }}">
+                            {{ obj.get_status_display }}
+                        </span>
+
+                        <small class="priority-label priority-{{ obj.priority }} d-block">
+                            {{ obj.get_priority_display }} priority
+                        </small>
+                        </div>
+                    </td>
+
+                    {% endif %}
+
+                    <td role="cell">
+
+                        <div class="record-actions d-flex align-items-center gap-2 flex-wrap">
+
+                            <a class="btn btn-sm btn-outline-secondary record-action"
+                               href="{% url 'detail' kind obj.pk %}"
+                               title="View details">
+
+                                <svg width="15" height="15"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.7"
+                                     aria-hidden="true">
+
+                                    <path d="M2 12S5.5 5 12 5
+                                             S22 12 22 12
+                                             S18.5 19 12 19
+                                             S2 12 2 12Z"/>
+
+                                    <circle cx="12" cy="12" r="3"/>
+
+                                </svg>
+
+                                View
+
+                            </a>
+
+                            <a class="btn btn-sm btn-outline-secondary record-action"
+                               href="{% url 'edit' kind obj.pk %}"
+                               title="Edit record">
+
+                                <svg width="15" height="15"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M15 5L19 9"/>
+                                    <path d="M4 20L8 19L20 7L17 4L5 16Z"/>
+
+                                </svg>
+
+                                Edit
+
+                            </a>
+
+                            <a class="btn btn-sm btn-outline-danger record-action"
+                               href="{% url 'delete' kind obj.pk %}"
+                               title="Delete record">
+
+                                <svg width="15" height="15"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.7"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M3 6H21M9 6V3H15V6"/>
+                                    <path d="M5 6L6 21H18L19 6"/>
+                                    <path d="M10 10V17M14 10V17"/>
+
+                                </svg>
+
+                                Delete
+
+                            </a>
+
+                            {% if kind == 'tasks' and obj.status == 'open' %}
+
+                            <form method="post"
+                                  action="{% url 'complete_task' obj.pk %}"
+                                  class="m-0">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-success record-action">
+
+                                    <svg width="15" height="15"
+                                         viewBox="0 0 24 24"
+                                         fill="none" stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <path d="M5 12L10 17L20 7"/>
+
+                                    </svg>
+
+                                    Done
+
+                                </button>
+
+                            </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr role="row" class="records-empty-row">
+
+                    <td colspan="5" role="cell">
+
+                        <div class="records-empty text-center py-5">
+
+                            <div class="empty-state-icon mx-auto mb-3">
+
+                                <svg width="32" height="32"
+                                     viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor"
+                                     stroke-width="1.5"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M3 7L6 3H18L21 7V21H3Z"/>
+                                    <path d="M3 7H21"/>
+                                    <path d="M8 12H16"/>
+
+                                </svg>
+
+                            </div>
+
+                            {% if q or status %}
+
+                                <h2>No matching records</h2>
+
+                                <p>Try changing your search or filters.</p>
+
+                                <a class="btn btn-outline-secondary"
+                                   href="{% url 'records' kind %}">
+                                    Clear filters
+                                </a>
+
+                            {% else %}
+
+                                <h2>No {{ kind }} yet</h2>
+
+                                <p>Add your first record to get started.</p>
+
+                                <a class="btn btn-primary"
+                                   href="{% url 'create' kind %}">
+                                    + Add {{ singular|lower }}
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="records-pagination d-flex align-items-center
+                justify-content-between flex-wrap gap-3">
+
+        <small class="pagination-summary">
+
+            Showing {{ page_obj.start_index }}
+            – {{ page_obj.end_index }}
+            of {{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}
+
+        </small>
+
+        <nav class="d-flex align-items-center gap-2"
+             aria-label="Records pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a class="btn btn-sm btn-outline-secondary"
+               href="?page={{ page_obj.previous_page_number }}&amp;q={{ q|urlencode }}&amp;status={{ status|urlencode }}">
+                ← Previous
+            </a>
+
+            {% else %}
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    disabled>
+                ← Previous
+            </button>
+
+            {% endif %}
+
+            <span class="pagination-current">
+                {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a class="btn btn-sm btn-outline-secondary"
+               href="?page={{ page_obj.next_page_number }}&amp;q={{ q|urlencode }}&amp;status={{ status|urlencode }}">
+                Next →
+            </a>
+
+            {% else %}
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    disabled>
+                Next →
+            </button>
+
+            {% endif %}
+
+        </nav>
+
+    </div>
+
+</section>
+
+{% endblock %}

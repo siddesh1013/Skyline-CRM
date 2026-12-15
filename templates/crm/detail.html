@@ -1,0 +1,720 @@
+
+{% extends 'crm/base.html' %}
+{% load humanize %}
+
+{% block title %}
+    {{ obj }} | Skyline CRM
+{% endblock %}
+
+{% block breadcrumb %}
+    {% if kind == 'customers' %}
+        Customers
+    {% elif kind == 'leads' %}
+        Sales leads
+    {% else %}
+        Follow-ups
+    {% endif %}
+    / Details
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            {{ singular|upper }} DETAILS
+        </div>
+
+        <h1>{{ obj }}</h1>
+
+        <p>
+            View and manage record information.
+        </p>
+
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+
+        <a href="{% url 'records' kind %}"
+           class="btn btn-outline-secondary d-flex align-items-center gap-2">
+
+            <svg width="17" height="17"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M20 12H4M10 6L4 12L10 18"/>
+
+            </svg>
+
+            Back
+
+        </a>
+
+        <a href="{% url 'delete' kind obj.pk %}"
+           class="btn btn-outline-danger d-flex align-items-center gap-2">
+
+            <svg width="17" height="17"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M3 6H21M9 6V3H15V6"/>
+                <path d="M5 6L6 21H18L19 6"/>
+                <path d="M10 10V17M14 10V17"/>
+
+            </svg>
+
+            Delete
+
+        </a>
+
+        <a href="{% url 'edit' kind obj.pk %}"
+           class="btn btn-primary d-flex align-items-center gap-2">
+
+            <svg width="17" height="17"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M15 5L19 9"/>
+                <path d="M4 20L8 19L20 7L17 4L5 16Z"/>
+
+            </svg>
+
+            Edit {{ singular|lower }}
+
+        </a>
+
+    </div>
+
+</div>
+
+<div class="detail-layout">
+
+    <section class="panel detail-panel">
+
+        <div class="detail-profile">
+
+            {% if kind == 'customers' %}
+
+            <div class="customer-avatar detail-avatar"
+                 aria-hidden="true">
+
+                {{ obj.name|first|upper }}
+
+            </div>
+
+            {% elif kind == 'leads' %}
+
+            <div class="record-icon detail-avatar"
+                 aria-hidden="true">
+
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.6"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M3 3V21H21"/>
+                    <path d="M7 15L12 10L16 14L21 6"/>
+                    <path d="M15 6H21V12"/>
+
+                </svg>
+
+            </div>
+
+            {% else %}
+
+            <div class="record-icon detail-avatar"
+                 aria-hidden="true">
+
+                <svg width="32" height="32"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.6"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <rect x="3" y="5"
+                          width="18" height="16" rx="2"/>
+
+                    <path d="M7 3V7M17 3V7M3 10H21"/>
+                    <path d="M8 15L11 18L16 13"/>
+
+                </svg>
+
+            </div>
+
+            {% endif %}
+
+            <div class="detail-profile-info">
+
+                <div class="eyebrow">
+                    {{ singular|upper }} PROFILE
+                </div>
+
+                <h2>{{ obj }}</h2>
+
+                {% if kind == 'customers' %}
+
+                <p>{{ obj.company|default:'Individual customer' }}</p>
+
+                {% elif kind == 'leads' %}
+
+                <p>Sales opportunity</p>
+
+                {% else %}
+
+                <p>Follow-up activity</p>
+
+                {% endif %}
+
+            </div>
+
+            {% if kind != 'customers' %}
+
+            <span class="status status-{{ obj.status }}">
+                {{ obj.get_status_display }}
+            </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="detail-section">
+
+            <h2>
+
+                {% if kind == 'customers' %}
+                    Contact information
+                {% elif kind == 'leads' %}
+                    Opportunity information
+                {% else %}
+                    Task information
+                {% endif %}
+
+            </h2>
+
+            <dl class="detail-fields">
+
+                {% if kind == 'customers' %}
+
+                <div class="detail-field">
+
+                    <dt>Full name</dt>
+                    <dd>{{ obj.name }}</dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Company</dt>
+                    <dd>{{ obj.company|default:'—' }}</dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Email address</dt>
+
+                    <dd>
+                        {% if obj.email %}
+
+                        <a href="mailto:{{ obj.email }}"
+                           class="record-link">
+                            {{ obj.email }}
+                        </a>
+
+                        {% else %}
+                            —
+                        {% endif %}
+                    </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Phone number</dt>
+
+                    <dd>
+                        {% if obj.phone %}
+
+                        <a href="tel:{{ obj.phone }}"
+                           class="record-link">
+                            {{ obj.phone }}
+                        </a>
+
+                        {% else %}
+                            —
+                        {% endif %}
+                    </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>City</dt>
+                    <dd>{{ obj.city|default:'—' }}</dd>
+
+                </div>
+
+                {% elif kind == 'leads' %}
+
+                <div class="detail-field">
+
+                    <dt>Customer</dt>
+
+                    <dd>
+
+                        <a href="{% url 'detail' 'customers' obj.customer.pk %}"
+                           class="record-link">
+
+                            {{ obj.customer }} ↗
+
+                        </a>
+
+                    </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Lead source</dt>
+                    <dd>{{ obj.get_source_display }}</dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Estimated deal value</dt>
+
+                    <dd class="detail-deal-value">
+
+                        ₹{{ obj.value|floatformat:2|intcomma }}
+
+                    </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Sales status</dt>
+
+                    <dd>
+
+                        <span class="status status-{{ obj.status }}">
+                            {{ obj.get_status_display }}
+                        </span>
+
+                    </dd>
+
+                </div>
+
+                {% else %}
+
+                <div class="detail-field">
+
+                    <dt>Related sales lead</dt>
+
+                    <dd>
+
+                        <a href="{% url 'detail' 'leads' obj.lead.pk %}"
+                           class="record-link">
+
+                            {{ obj.lead }} ↗
+
+                        </a>
+
+                    </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Due date</dt>
+                    <dd>{{ obj.due_date|date:'d M Y' }}</dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Priority</dt>
+
+                    <dd>
+
+                        <span class="priority-{{ obj.priority }}">
+                            {{ obj.get_priority_display }}
+                        </span>
+
+                    </dd>
+
+                </div>
+
+                <div class="detail-field">
+
+                    <dt>Task status</dt>
+
+                    <dd>
+
+                        <span class="status status-{{ obj.status }}">
+                            {{ obj.get_status_display }}
+                        </span>
+
+                    </dd>
+
+                </div>
+
+                {% endif %}
+
+            </dl>
+
+        </div>
+
+        <div class="detail-section">
+
+            <h2>Notes</h2>
+
+            <div class="detail-notes">
+
+                {% if obj.notes %}
+
+                    {{ obj.notes|linebreaksbr }}
+
+                {% else %}
+
+                    <span class="record-subtitle">
+                        No additional notes have been added.
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="detail-side">
+
+        <section class="panel detail-meta">
+
+            <h2>Record information</h2>
+
+            <div class="detail-meta-row">
+
+                <svg width="19" height="19"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7V12L15 15"/>
+
+                </svg>
+
+                <div>
+
+                    <small>Created on</small>
+
+                    <strong>
+                        {{ obj.created_at|date:'d M Y, H:i' }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="detail-meta-row">
+
+                <svg width="19" height="19"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M5 9H19M5 15H19"/>
+                    <path d="M10 3L6 21M18 3L14 21"/>
+
+                </svg>
+
+                <div>
+
+                    <small>Record ID</small>
+
+                    <strong>#{{ obj.pk }}</strong>
+
+                </div>
+
+            </div>
+
+            <div class="detail-meta-row">
+
+                <svg width="19" height="19"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M12 3L21 8L12 13L3 8Z"/>
+                    <path d="M3 12L12 17L21 12"/>
+                    <path d="M3 16L12 21L21 16"/>
+
+                </svg>
+
+                <div>
+
+                    <small>Record type</small>
+
+                    <strong>{{ singular|title }}</strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% if kind == 'tasks' and obj.status == 'open' %}
+
+        <section class="panel detail-meta">
+
+            <h2>Task actions</h2>
+
+            <p class="records-description">
+                Mark this activity as completed when finished.
+            </p>
+
+            <form method="post"
+                  action="{% url 'complete_task' obj.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-outline-success w-100 d-flex
+                               align-items-center justify-content-center gap-2">
+
+                    <svg width="18" height="18"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M5 12L10 17L20 7"/>
+
+                    </svg>
+
+                    Mark as completed
+
+                </button>
+
+            </form>
+
+        </section>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% if kind == 'customers' or kind == 'leads' %}
+
+<section class="panel detail-related mt-4">
+
+    <div class="panel-title">
+
+        <div>
+
+            <h2>
+
+                {% if kind == 'customers' %}
+                    Related sales leads
+                {% else %}
+                    Related follow-ups
+                {% endif %}
+
+            </h2>
+
+            <p>Activities associated with this record.</p>
+
+        </div>
+
+        {% if kind == 'customers' %}
+
+        <span class="tag">
+            {% with count=obj.leads.count %}{{ count }} record{{ count|pluralize }}{% endwith %}
+        </span>
+
+        {% else %}
+
+        <span class="tag">
+            {% with count=obj.tasks.count %}{{ count }} record{{ count|pluralize }}{% endwith %}
+        </span>
+
+        {% endif %}
+
+    </div>
+
+    {% if kind == 'customers' %}
+
+        {% for lead in obj.leads.all %}
+
+        <a href="{% url 'detail' 'leads' lead.pk %}"
+           class="related-record">
+
+            <div class="record-icon">
+
+                <svg width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M3 3V21H21"/>
+                    <path d="M7 15L12 10L16 14L21 6"/>
+                    <path d="M15 6H21V12"/>
+
+                </svg>
+
+            </div>
+
+            <div class="related-record-info">
+
+                <strong>{{ lead }}</strong>
+
+                <small>
+                    ₹{{ lead.value|floatformat:2|intcomma }}
+                </small>
+
+            </div>
+
+            <div class="related-record-meta">
+
+                <span class="status status-{{ lead.status }}">
+                    {{ lead.get_status_display }}
+                </span>
+
+            </div>
+
+            <svg class="related-arrow"
+                 width="18" height="18"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M9 5L16 12L9 19"/>
+
+            </svg>
+
+        </a>
+
+        {% empty %}
+
+        <div class="detail-empty">
+            No related sales leads.
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        {% for task in obj.tasks.all %}
+
+        <a href="{% url 'detail' 'tasks' task.pk %}"
+           class="related-record">
+
+            <div class="record-icon">
+
+                <svg width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="5"
+                          width="18" height="16" rx="2"/>
+
+                    <path d="M7 3V7M17 3V7M3 10H21"/>
+                    <path d="M8 15L11 18L16 13"/>
+
+                </svg>
+
+            </div>
+
+            <div class="related-record-info">
+
+                <strong>{{ task }}</strong>
+
+                <small>
+                    Due {{ task.due_date|date:'d M Y' }}
+                </small>
+
+            </div>
+
+            <div class="related-record-meta">
+
+                <span class="priority-{{ task.priority }}">
+                    {{ task.get_priority_display }}
+                </span>
+
+                <span class="status status-{{ task.status }}">
+                    {{ task.get_status_display }}
+                </span>
+
+            </div>
+
+            <svg class="related-arrow"
+                 width="18" height="18"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M9 5L16 12L9 19"/>
+
+            </svg>
+
+        </a>
+
+        {% empty %}
+
+        <div class="detail-empty">
+            No related follow-up activities.
+        </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+
+{% endblock %}

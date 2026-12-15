@@ -1,0 +1,229 @@
+
+{% extends 'crm/base.html' %}
+
+{% block title %}
+    Delete {{ singular|lower }} | Skyline CRM
+{% endblock %}
+
+{% block breadcrumb %}
+    {% if kind == 'customers' %}
+        Customers
+    {% elif kind == 'leads' %}
+        Sales leads
+    {% else %}
+        Follow-ups
+    {% endif %}
+    / Delete
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            RECORD MANAGEMENT
+        </div>
+
+        <h1>Delete {{ singular|lower }}?</h1>
+
+        <p>
+            Review the record before confirming deletion.
+        </p>
+
+    </div>
+
+    <a href="{% url 'records' kind %}"
+       class="btn btn-outline-secondary d-flex align-items-center gap-2">
+
+        <svg width="18" height="18"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M20 12H4M10 6L4 12L10 18"/>
+
+        </svg>
+
+        Back
+
+    </a>
+
+</div>
+
+<section class="panel delete-panel">
+
+    <div class="delete-header">
+
+        <div class="delete-icon">
+
+            <svg width="36" height="36"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.6"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M3 6H21M9 6V3H15V6"/>
+                <path d="M5 6L6 21H18L19 6"/>
+                <path d="M10 10V17M14 10V17"/>
+
+            </svg>
+
+        </div>
+
+        <h2>Confirm permanent deletion</h2>
+
+        <p>
+            Are you sure you want to delete this
+            {{ singular|lower }}?
+        </p>
+
+    </div>
+
+    <div class="delete-record">
+
+        {% if kind == 'customers' %}
+
+        <div class="customer-avatar"
+             aria-hidden="true">
+
+            {{ obj.name|first|upper }}
+
+        </div>
+
+        {% elif kind == 'leads' %}
+
+        <div class="record-icon"
+             aria-hidden="true">
+
+            <svg width="22" height="22"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M3 3V21H21"/>
+                <path d="M7 15L12 10L16 14L21 6"/>
+                <path d="M15 6H21V12"/>
+
+            </svg>
+
+        </div>
+
+        {% else %}
+
+        <div class="record-icon"
+             aria-hidden="true">
+
+            <svg width="22" height="22"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="3" y="5"
+                      width="18" height="16" rx="2"/>
+
+                <path d="M7 3V7M17 3V7M3 10H21"/>
+                <path d="M8 15L11 18L16 13"/>
+
+            </svg>
+
+        </div>
+
+        {% endif %}
+
+        <div class="delete-record-info">
+
+            <strong>{{ obj }}</strong>
+
+            <small>{{ singular|title }} record</small>
+
+        </div>
+
+        <span class="tag">
+            #{{ obj.pk }}
+        </span>
+
+    </div>
+
+    <div class="delete-warning">
+
+        <div class="delete-warning-heading">
+
+            <svg width="21" height="21"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M12 3L22 21H2Z"/>
+                <path d="M12 9V14"/>
+                <circle cx="12" cy="17.5" r="0.6"/>
+
+            </svg>
+
+            <strong>Important</strong>
+
+        </div>
+
+        <p>
+            This action cannot be undone.
+            A successfully deleted record will be permanently
+            removed from the workspace.
+        </p>
+
+        <p>
+            Records with dependent data are protected.
+        </p>
+
+    </div>
+
+    <form method="post" class="delete-actions">
+
+        {% csrf_token %}
+
+        <a class="btn btn-outline-secondary"
+           href="{% url 'records' kind %}">
+
+            Cancel
+
+        </a>
+
+        <button type="submit"
+                class="btn btn-danger d-flex
+                       align-items-center gap-2">
+
+            <svg width="18" height="18"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M3 6H21M9 6V3H15V6"/>
+                <path d="M5 6L6 21H18L19 6"/>
+                <path d="M10 10V17M14 10V17"/>
+
+            </svg>
+
+            Confirm deletion
+
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

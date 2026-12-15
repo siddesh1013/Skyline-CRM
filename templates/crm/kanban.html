@@ -1,0 +1,398 @@
+{% extends 'crm/base.html' %}
+{% load static l10n %}
+
+{% block title %}Sales Pipeline | Skyline CRM{% endblock %}
+
+{% block breadcrumb %}Sales leads / Pipeline{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">SALES WORKSPACE</div>
+        <h1>Sales pipeline</h1>
+        <p>Manage opportunities and track their progress across sales stages.</p>
+    </div>
+
+    <div class="kanban-header-actions">
+
+        <div class="kanban-view-switch">
+
+            <a href="{% url 'records' 'leads' %}"
+               class="kanban-view-option">
+
+                <svg width="18" height="18"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <path d="M3 9H21M3 14H21M9 4V20"/>
+
+                </svg>
+
+                Table
+
+            </a>
+
+            <a href="{% url 'kanban' %}"
+               class="kanban-view-option active"
+               aria-current="page">
+
+                <svg width="18" height="18"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+
+                    <rect x="3" y="4" width="5" height="16" rx="1"/>
+                    <rect x="10" y="4" width="5" height="11" rx="1"/>
+                    <rect x="17" y="4" width="4" height="14" rx="1"/>
+
+                </svg>
+
+                Kanban
+
+            </a>
+
+        </div>
+
+        <a href="{% url 'create' 'leads' %}"
+           class="btn btn-primary d-flex align-items-center gap-2">
+
+            <svg width="18" height="18"
+                 viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+
+                <path d="M12 5V19M5 12H19"/>
+
+            </svg>
+
+            Add lead
+
+        </a>
+
+    </div>
+
+</div>
+
+<div class="kanban-summary">
+
+    <section class="panel kanban-metric">
+
+        <span class="kanban-metric-label">
+            Total opportunities
+        </span>
+
+        <strong id="kanban-total-count">
+            {{ lead_count }}
+        </strong>
+
+        <small>Across all sales stages</small>
+
+    </section>
+
+    <section class="panel kanban-metric">
+
+        <span class="kanban-metric-label">
+            Active opportunities
+        </span>
+
+        <strong id="kanban-active-count">
+            {{ active_count }}
+        </strong>
+
+        <small>Currently in progress</small>
+
+    </section>
+
+    <section class="panel kanban-metric">
+
+        <span class="kanban-metric-label">
+            Active pipeline value
+        </span>
+
+        <strong id="kanban-active-value">
+            ₹{{ active_value|floatformat:"2g" }}
+        </strong>
+
+        <small>Estimated open deal value</small>
+
+    </section>
+
+    <section class="panel kanban-metric">
+
+        <span class="kanban-metric-label">
+            Won deal value
+        </span>
+
+        <strong id="kanban-won-value"
+                class="kanban-won-value">
+
+            ₹{{ won_value|floatformat:"2g" }}
+
+        </strong>
+
+        <small id="kanban-won-count">
+            {{ won_count }} won opportunities
+        </small>
+
+    </section>
+
+</div>
+
+<div class="kanban-instructions">
+
+    <div class="kanban-instruction-icon">
+
+        <svg width="20" height="20"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11V16M12 7V8"/>
+
+        </svg>
+
+    </div>
+
+    <div>
+
+        <strong>Manage your sales pipeline</strong>
+
+        <p>
+            Drag and drop opportunities between columns
+            or use the stage selector on each card.
+            Changes are saved automatically.
+        </p>
+
+    </div>
+
+</div>
+
+<div id="kanban-feedback"
+     class="kanban-feedback"
+     role="status"
+     aria-live="polite"
+     hidden>
+</div>
+
+<form id="kanban-csrf" hidden>
+    {% csrf_token %}
+</form>
+
+<div class="kanban-board" id="kanban-board">
+
+    {% for stage in stages %}
+
+    <section class="kanban-column"
+             data-stage="{{ stage.key }}"
+             aria-label="{{ stage.label }} opportunities">
+
+        <div class="kanban-column-header">
+
+            <div class="kanban-column-heading">
+
+                <span class="kanban-stage-dot"></span>
+
+                <h2>{{ stage.label }}</h2>
+
+                <span class="kanban-column-count">
+                    {{ stage.count }}
+                </span>
+
+            </div>
+
+            <div class="kanban-column-value">
+
+                ₹{{ stage.total_value|floatformat:"2g" }}
+
+            </div>
+
+            <div class="kanban-column-subtitle">
+                Estimated deal value
+            </div>
+
+        </div>
+
+        <div class="kanban-column-body"
+             data-drop-zone="{{ stage.key }}">
+
+            {% for lead in stage.leads %}
+
+            <article class="kanban-card"
+                     draggable="true"
+                     data-lead-id="{{ lead.pk }}"
+                     data-status="{{ lead.status }}"
+                     data-value="{{ lead.value|unlocalize }}"
+                     data-update-url="{% url 'update_lead_status' lead.pk %}">
+
+                <div class="kanban-card-top">
+
+                    <span class="kanban-card-id">
+                        #{{ lead.pk }}
+                    </span>
+
+                    <span class="kanban-drag-handle"
+                          aria-hidden="true">
+
+                        <svg width="18" height="18"
+                             viewBox="0 0 24 24"
+                             fill="currentColor">
+
+                            <circle cx="9" cy="5" r="1.5"/>
+                            <circle cx="15" cy="5" r="1.5"/>
+                            <circle cx="9" cy="12" r="1.5"/>
+                            <circle cx="15" cy="12" r="1.5"/>
+                            <circle cx="9" cy="19" r="1.5"/>
+                            <circle cx="15" cy="19" r="1.5"/>
+
+                        </svg>
+
+                    </span>
+
+                </div>
+
+                <a href="{% url 'detail' 'leads' lead.pk %}"
+                   class="kanban-card-title">
+
+                    {{ lead.title }}
+
+                </a>
+
+                <div class="kanban-card-customer">
+
+                    <svg width="15" height="15"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 21V19A8 8 0 0 1 20 19V21"/>
+
+                    </svg>
+
+                    {{ lead.customer.name }}
+
+                </div>
+
+                {% if lead.customer.company %}
+
+                <div class="kanban-card-company">
+                    {{ lead.customer.company }}
+                </div>
+
+                {% endif %}
+
+                <div class="kanban-card-value">
+
+                    ₹{{ lead.value|floatformat:"2g" }}
+
+                </div>
+
+                <div class="kanban-card-meta">
+
+                    <span class="tag">
+                        {{ lead.get_source_display }}
+                    </span>
+
+                    <span class="kanban-card-date">
+                        {{ lead.created_at|date:"d M Y" }}
+                    </span>
+
+                </div>
+
+                <div class="kanban-card-actions">
+
+                    <label for="stage-{{ lead.pk }}"
+                           class="visually-hidden">
+
+                        Sales stage for {{ lead.title }}
+
+                    </label>
+
+                    <select id="stage-{{ lead.pk }}"
+                            class="form-select kanban-stage-selector">
+
+                        {% for key, label in choices %}
+
+                        <option value="{{ key }}"
+                                {% if lead.status == key %}selected{% endif %}>
+
+                            {{ label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <a href="{% url 'edit' 'leads' lead.pk %}"
+                       class="kanban-edit-link"
+                       title="Edit lead"
+                       aria-label="Edit {{ lead.title }}">
+
+                        <svg width="17" height="17"
+                             viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M12 20H21"/>
+                            <path d="M16 4L20 8L9 19L4 20L5 15Z"/>
+                            <path d="M14 6L18 10"/>
+
+                        </svg>
+
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+            <div class="kanban-empty"
+                 {% if stage.count %}hidden{% endif %}>
+
+                <svg width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="4" y="4" width="16" height="16" rx="3"/>
+                    <path d="M12 8V16M8 12H16"/>
+
+                </svg>
+
+                <span>No opportunities</span>
+
+                <small>Move a lead to this stage</small>
+
+            </div>
+
+        </div>
+
+    </section>
+    {% endfor %}
+
+</div>
+
+<script src="{% static 'crm/kanban.js' %}" defer></script>
+
+{% endblock %}

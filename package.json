@@ -1,0 +1,26 @@
+{
+  "name": "skyline_crm",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A portfolio reconstruction of a customer relationship management system using Python, Django, MySQL, HTML, CSS, JavaScript, Bootstrap, jQuery and Tailwind CSS. It is not the original internship source code.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./static/crm/tailwind-input.css -o ./static/crm/tailwind.css",
+    "watch:css": "tailwindcss -i ./static/crm/tailwind-input.css -o ./static/crm/tailwind.css --watch"
+  },
+  "keywords": [
+    "crm",
+    "django",
+    "python",
+    "mysql",
+    "tailwindcss",
+    "bootstrap",
+    "sales-management",
+    "kanban",
+    "dashboard"
+  ],
+  "author": "Siddesh Laxman Kharbude",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

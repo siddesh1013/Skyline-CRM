@@ -1,0 +1,438 @@
+
+{% extends 'crm/base.html' %}
+
+{% block title %}
+    {% if obj %}Edit{% else %}Add{% endif %}
+    {{ singular|lower }} | Skyline CRM
+{% endblock %}
+
+{% block breadcrumb %}
+    {% if kind == 'customers' %}
+        Customers
+    {% elif kind == 'leads' %}
+        Sales leads
+    {% else %}
+        Follow-ups
+    {% endif %}
+    / {% if obj %}Edit{% else %}New{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="eyebrow">
+            RELATIONSHIP MANAGEMENT
+        </div>
+
+        <h1>
+            {% if obj %}Edit{% else %}Add{% endif %}
+            {{ singular|lower }}
+        </h1>
+
+        <p>
+            {% if obj %}
+                Update the information for this record.
+            {% else %}
+                Complete the information to create a new record.
+            {% endif %}
+        </p>
+
+    </div>
+
+    <a href="{% url 'records' kind %}"
+       class="btn btn-outline-secondary d-flex align-items-center gap-2">
+
+        <svg width="18" height="18"
+             viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M20 12H4M10 6L4 12L10 18"/>
+
+        </svg>
+
+        Back
+
+    </a>
+
+</div>
+
+<div class="detail-layout">
+
+    <section class="panel editor-panel">
+
+        <div class="editor-header">
+
+            <div class="record-icon editor-icon">
+
+                {% if kind == 'customers' %}
+
+                <svg width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M2 21V19A7 7 0 0 1 16 19V21"/>
+                    <path d="M19 8V14M16 11H22"/>
+
+                </svg>
+
+                {% elif kind == 'leads' %}
+
+                <svg width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M3 3V21H21"/>
+                    <path d="M7 15L12 10L16 14L21 6"/>
+                    <path d="M15 6H21V12"/>
+
+                </svg>
+
+                {% else %}
+
+                <svg width="26" height="26"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="5"
+                          width="18" height="16" rx="2"/>
+
+                    <path d="M7 3V7M17 3V7M3 10H21"/>
+                    <path d="M8 15L11 18L16 13"/>
+
+                </svg>
+
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <h2>
+                    {% if kind == 'customers' %}
+                        Customer information
+                    {% elif kind == 'leads' %}
+                        Opportunity information
+                    {% else %}
+                        Follow-up information
+                    {% endif %}
+                </h2>
+
+                <p class="records-description mb-0">
+                    Fields marked with an asterisk are required.
+                </p>
+
+            </div>
+
+        </div>
+
+        <form method="post" class="record-form">
+
+            {% csrf_token %}
+
+            {% if form.errors %}
+
+            <div class="alert alert-danger"
+                 role="alert">
+
+                <strong>Unable to save the record.</strong>
+
+                <p class="mb-0 mt-1">
+                    Please review the highlighted fields
+                    and correct any errors.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+            {{ form.non_field_errors }}
+
+            {% for hidden in form.hidden_fields %}
+
+                {{ hidden }}
+                {{ hidden.errors }}
+
+            {% endfor %}
+
+            <div class="editor-fields">
+
+                {% for field in form.visible_fields %}
+
+                <div class="editor-field
+                            {% if field.name == 'notes' %}
+                                editor-field-full
+                            {% endif %}
+                            {% if field.errors %}
+                                editor-field-error
+                            {% endif %}">
+
+                    <label class="form-label"
+                           for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+
+                        <span class="required-mark"
+                              aria-hidden="true">*</span>
+
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                    <div class="form-text">
+                        {{ field.help_text }}
+                    </div>
+
+                    {% endif %}
+
+                    {% if field.errors %}
+
+                    <div class="editor-errors">
+                        {{ field.errors }}
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="editor-actions">
+
+                <a class="btn btn-outline-secondary"
+                   href="{% url 'records' kind %}">
+                    Cancel
+                </a>
+
+                <button class="btn btn-primary d-flex
+                               align-items-center gap-2"
+                        type="submit">
+
+                    <svg width="18" height="18"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M5 3H17L21 7V21H3V3Z"/>
+                        <path d="M7 3V9H16V3"/>
+                        <path d="M7 21V14H17V21"/>
+
+                    </svg>
+
+                    {% if obj %}
+                        Save changes
+                    {% else %}
+                        Save {{ singular|lower }}
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <div class="detail-side">
+
+        <section class="panel detail-meta">
+
+            <div class="editor-guide-heading">
+
+                <div class="record-icon">
+
+                    <svg width="21" height="21"
+                         viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 11V17"/>
+                        <circle cx="12" cy="7" r="0.7"/>
+
+                    </svg>
+
+                </div>
+
+                <h2>Record guidelines</h2>
+
+            </div>
+
+            <div class="editor-guidelines">
+
+                {% if kind == 'customers' %}
+
+                <div class="editor-tip">
+                    Enter accurate customer contact information.
+                </div>
+
+                <div class="editor-tip">
+                    Include company and city information when available.
+                </div>
+
+                <div class="editor-tip">
+                    Use notes to store relevant customer information.
+                </div>
+
+                {% elif kind == 'leads' %}
+
+                <div class="editor-tip">
+                    Associate the opportunity with the correct customer.
+                </div>
+
+                <div class="editor-tip">
+                    Enter the estimated deal value accurately.
+                </div>
+
+                <div class="editor-tip">
+                    Choose the current sales stage and lead source.
+                </div>
+
+                {% else %}
+
+                <div class="editor-tip">
+                    Associate the activity with the correct sales lead.
+                </div>
+
+                <div class="editor-tip">
+                    Select an appropriate due date and priority.
+                </div>
+
+                <div class="editor-tip">
+                    Update the status when the activity is completed.
+                </div>
+
+                {% endif %}
+
+                <div class="editor-tip">
+                    Review all information before saving the record.
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel detail-meta">
+
+            <h2>Record information</h2>
+
+            <div class="detail-meta-row">
+
+                <svg width="19" height="19"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M12 3L21 8L12 13L3 8Z"/>
+                    <path d="M3 12L12 17L21 12"/>
+                    <path d="M3 16L12 21L21 16"/>
+
+                </svg>
+
+                <div>
+
+                    <small>Record type</small>
+                    <strong>{{ singular|title }}</strong>
+
+                </div>
+
+            </div>
+
+            <div class="detail-meta-row">
+
+                <svg width="19" height="19"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M15 5L19 9"/>
+                    <path d="M4 20L8 19L20 7L17 4L5 16Z"/>
+
+                </svg>
+
+                <div>
+
+                    <small>Operation</small>
+
+                    <strong>
+                        {% if obj %}
+                            Editing existing record
+                        {% else %}
+                            Creating new record
+                        {% endif %}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            {% if obj %}
+
+            <div class="detail-meta-row">
+
+                <svg width="19" height="19"
+                     viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M5 9H19M5 15H19"/>
+                    <path d="M10 3L6 21M18 3L14 21"/>
+
+                </svg>
+
+                <div>
+
+                    <small>Record ID</small>
+                    <strong>#{{ obj.pk }}</strong>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

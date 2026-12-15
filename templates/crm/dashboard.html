@@ -1,0 +1,543 @@
+
+{% extends 'crm/base.html' %}
+{% load humanize l10n %}
+
+{% block title %}Overview | Skyline CRM{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">SALES WORKSPACE</div>
+        <h1>Sales overview</h1>
+        <p>Manage relationships. Monitor performance. Drive growth.</p>
+    </div>
+
+    <a class="btn btn-primary tw:flex tw:items-center tw:gap-2"
+       href="{% url 'create' 'leads' %}">
+        <svg width="18" height="18" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             aria-hidden="true">
+            <path d="M12 5V19M5 12H19"/>
+        </svg>
+        New lead
+    </a>
+</div>
+
+<div class="dashboard-kpis tw:grid tw:grid-cols-1 tw:sm:grid-cols-2
+            tw:xl:grid-cols-4 tw:gap-4 tw:mb-6">
+
+    <div class="metric">
+
+        <div class="dashboard-metric-header tw:flex tw:items-center tw:justify-between tw:mb-4">
+
+            <div class="dashboard-metric-icon tw:p-3 tw:rounded-xl"
+                 style="background:var(--tag-bg);color:var(--accent)">
+                <svg width="24" height="24" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" aria-hidden="true">
+                    <circle cx="9" cy="7" r="3"/>
+                    <path d="M3 21V18A6 6 0 0 1 15 18V21"/>
+                    <path d="M16 4A3 3 0 0 1 16 10"/>
+                    <path d="M21 21V18A6 6 0 0 0 17 12.5"/>
+                </svg>
+            </div>
+
+            <a href="{% url 'records' 'customers' %}"
+               class="record-link" aria-label="View customers">
+                ↗
+            </a>
+
+        </div>
+
+        <span>Total customers</span>
+        <strong>{{ customer_count }}</strong>
+        <small>Registered customers</small>
+
+    </div>
+
+    <div class="metric">
+
+        <div class="dashboard-metric-header tw:flex tw:items-center tw:justify-between tw:mb-4">
+
+            <div class="dashboard-metric-icon tw:p-3 tw:rounded-xl"
+                 style="background:var(--tag-bg);color:var(--accent)">
+                <svg width="24" height="24" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M3 3V21H21"/>
+                    <path d="M7 15L12 10L16 14L21 6"/>
+                    <path d="M15 6H21V12"/>
+                </svg>
+            </div>
+
+            <a href="{% url 'records' 'leads' %}"
+               class="record-link" aria-label="View sales leads">
+                ↗
+            </a>
+
+        </div>
+
+        <span>Active leads</span>
+        <strong>{{ active_count }}</strong>
+        <small>{{ lead_count }} total opportunities</small>
+
+    </div>
+
+    <div class="metric">
+
+        <div class="dashboard-metric-header tw:flex tw:items-center tw:justify-between tw:mb-4">
+
+            <div class="dashboard-metric-icon tw:p-3 tw:rounded-xl"
+                 style="background:var(--proposal-bg);color:var(--gold)">
+                <svg width="24" height="24" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="15" rx="3"/>
+                    <path d="M3 9H21"/>
+                    <path d="M15 13H21V17H15A2 2 0 0 1 15 13Z"/>
+                </svg>
+            </div>
+
+            <a href="{% url 'records' 'leads' %}?status=won"
+               class="record-link" aria-label="View won deals">
+                ↗
+            </a>
+
+        </div>
+
+        <span>Won deal value</span>
+        <strong style="color:var(--gold)">
+            ₹{{ won_value|floatformat:0|intcomma }}
+        </strong>
+        <small>{{ won_count }} successful deals</small>
+
+    </div>
+
+    <div class="metric">
+
+        <div class="dashboard-metric-header tw:flex tw:items-center tw:justify-between tw:mb-4">
+
+            <div class="dashboard-metric-icon tw:p-3 tw:rounded-xl"
+                 style="background:var(--won-bg);color:var(--success)">
+                <svg width="24" height="24" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.7"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <circle cx="12" cy="12" r="5"/>
+                    <circle cx="12" cy="12" r="1.5"/>
+                </svg>
+            </div>
+
+        </div>
+
+        <span>Win rate</span>
+        <strong style="color:var(--success)">
+            {{ win_rate }}%
+        </strong>
+        <small>Won / closed opportunities</small>
+
+    </div>
+
+</div>
+
+<div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-5
+            tw:gap-4 tw:mb-6">
+
+    <section class="panel tw:lg:col-span-3">
+
+        <div class="panel-title tw:flex-wrap">
+
+            <div>
+                <h2>Sales pipeline</h2>
+                <p>Opportunity distribution by stage</p>
+            </div>
+
+            <div class="tw:text-right">
+                <small style="color:var(--muted)">
+                    Active pipeline value
+                </small>
+
+                <div class="tw:text-xl tw:font-bold"
+                     style="color:var(--gold)">
+                    ₹{{ pipeline_value|floatformat:0|intcomma }}
+                </div>
+            </div>
+
+        </div>
+
+        <div id="pipeline-chart"
+             class="tw:grid tw:grid-cols-6 tw:gap-2
+                    tw:sm:gap-4 tw:mt-6">
+
+            {% for stage in stages %}
+
+            <a href="{% url 'records' 'leads' %}?status={{ stage.key }}"
+               class="tw:flex tw:flex-col tw:items-center
+                      tw:gap-2 tw:min-w-0 tw:no-underline"
+               style="color:var(--ink)"
+               title="{{ stage.label }}: {{ stage.count }} leads ({{ stage.pct }}%)">
+
+                <div class="tw:font-semibold">
+                    {{ stage.count }}
+                </div>
+
+                <div class="tw:h-44 tw:w-full tw:flex
+                            tw:items-end tw:rounded-lg"
+                     style="background:var(--background)">
+
+                    <div class="pipeline-column stage-{{ stage.key }}
+                                tw:w-full tw:rounded-lg
+                                tw:transition-all tw:duration-300
+                                tw:hover:opacity-75"
+                         data-count="{{ stage.count|unlocalize }}"
+                         style="height:{{ stage.pct|unlocalize }}%;
+                                {% if stage.key != 'won' and stage.key != 'lost' and stage.key != 'proposal' %}
+                                background:var(--accent);
+                                {% endif %}">
+                    </div>
+
+                </div>
+
+                <small class="tw:text-center tw:break-words"
+                       style="color:var(--muted);font-size:10px">
+                    {{ stage.label }}
+                </small>
+
+            </a>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="tw:mt-4 tw:text-xs"
+             style="color:var(--muted)">
+            Select any stage to view its sales opportunities.
+        </div>
+
+    </section>
+
+    <section class="panel tw:lg:col-span-2">
+
+        <div class="panel-title">
+            <div>
+                <h2>Lead sources</h2>
+                <p>Where opportunities originate</p>
+            </div>
+        </div>
+
+        <div class="tw:flex tw:flex-col tw:sm:flex-row
+                    tw:items-center tw:gap-5 tw:mt-5">
+
+            <svg id="source-chart"
+                 viewBox="0 0 160 160"
+                 class="tw:w-40 tw:shrink-0"
+                 role="img"
+                 aria-label="Distribution of sales lead sources">
+
+                <circle cx="80" cy="80" r="60"
+                        fill="none"
+                        stroke="var(--track)"
+                        stroke-width="20"/>
+
+                {% for source in sources %}
+
+                <circle class="source-segment"
+                        cx="80" cy="80" r="60"
+                        fill="none"
+                        stroke="{% cycle '#6366f1' '#a78bfa' '#ca9c42' '#0d9488' '#64748b' %}"
+                        stroke-width="20"
+                        pathLength="100"
+                        stroke-dasharray="0 100"
+                        data-count="{{ source.count|unlocalize }}"
+                        transform="rotate(-90 80 80)">
+
+                    <title>
+                        {{ source.label }}: {{ source.count }} leads
+                    </title>
+
+                </circle>
+
+                {% endfor %}
+
+                <text x="80" y="79"
+                      text-anchor="middle"
+                      fill="var(--ink)"
+                      font-size="29"
+                      font-weight="700">
+                    {{ lead_count }}
+                </text>
+
+                <text x="80" y="96"
+                      text-anchor="middle"
+                      fill="var(--muted)"
+                      font-size="10">
+                    TOTAL LEADS
+                </text>
+
+            </svg>
+
+            <div class="tw:w-full tw:space-y-3">
+
+                {% for source in sources %}
+
+                <div class="tw:flex tw:items-center tw:gap-2">
+
+                    <span class="tw:w-3 tw:h-3 tw:rounded-full tw:shrink-0"
+                          style="background:{% cycle '#6366f1' '#a78bfa' '#ca9c42' '#0d9488' '#64748b' %}">
+                    </span>
+
+                    <span class="tw:text-xs tw:flex-1">
+                        {{ source.label }}
+                    </span>
+
+                    <strong class="tw:text-xs"
+                            title="{{ source.count }} leads">
+                        {{ source.pct }}%
+                    </strong>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-5 tw:gap-4">
+
+    <section class="panel tw:lg:col-span-3">
+
+        <div class="panel-title">
+
+            <div>
+                <h2>Recent leads</h2>
+                <p>Latest sales opportunities</p>
+            </div>
+
+            <a class="record-link"
+               style="color:var(--accent)"
+               href="{% url 'records' 'leads' %}">
+                View all →
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Lead / Customer</th>
+                        <th>Status</th>
+                        <th class="text-end">Deal value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for lead in recent_leads %}
+
+                    <tr>
+
+                        <td>
+                            <a class="record-link"
+                               href="{% url 'detail' 'leads' lead.pk %}">
+                                {{ lead.title }}
+                            </a>
+
+                            <small class="d-block"
+                                   style="color:var(--muted)">
+                                {{ lead.customer.name }}
+                            </small>
+                        </td>
+
+                        <td>
+                            <span class="status status-{{ lead.status }}">
+                                {{ lead.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td class="text-end tw:font-semibold">
+                            ₹{{ lead.value|floatformat:0|intcomma }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3"
+                            class="text-center py-4"
+                            style="color:var(--muted)">
+                            No sales opportunities available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="panel tw:lg:col-span-2">
+
+        <div class="panel-title">
+
+            <div>
+                <h2>Open follow-ups</h2>
+                <p>Manage upcoming customer activities</p>
+            </div>
+
+            <a class="record-link"
+               style="color:var(--accent)"
+               href="{% url 'records' 'tasks' %}">
+                View all →
+            </a>
+
+        </div>
+
+        <div class="tw:mb-3">
+
+            {% if overdue_count %}
+
+            <span class="status status-lost">
+                {{ overdue_count }} overdue
+            </span>
+
+            {% else %}
+
+            <span class="status status-done">
+                No overdue tasks
+            </span>
+
+            {% endif %}
+
+        </div>
+
+        {% for task in upcoming %}
+
+        <div class="task-row">
+
+            <div class="tw:flex tw:items-center tw:gap-3 tw:min-w-0">
+
+                <div class="tw:p-2 tw:rounded-lg tw:shrink-0"
+                     style="background:var(--tag-bg);color:var(--accent)">
+
+                    <svg width="20" height="20" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.7" stroke-linecap="round"
+                         aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M7 3V7M17 3V7M3 10H21"/>
+                        <path d="M8 15L11 18L16 13"/>
+                    </svg>
+
+                </div>
+
+                <div class="tw:min-w-0">
+
+                    <a class="record-link"
+                       href="{% url 'detail' 'tasks' task.pk %}">
+                        {{ task.title }}
+                    </a>
+
+                    <small class="d-block"
+                           style="color:var(--muted)">
+                        {{ task.lead.title }}
+                        · {{ task.due_date|date:'d M Y' }}
+                    </small>
+
+                </div>
+
+            </div>
+
+            <span class="status
+                {% if task.due_date < today %}
+                    status-lost
+                {% elif task.priority == 'high' %}
+                    status-proposal
+                {% else %}
+                    status-new
+                {% endif %}">
+
+                {% if task.due_date < today %}
+                    Overdue
+                {% else %}
+                    {{ task.get_priority_display }}
+                {% endif %}
+
+            </span>
+
+        </div>
+
+        {% empty %}
+
+        <p class="tw:text-center tw:py-5"
+           style="color:var(--muted)">
+            No open follow-up tasks.
+        </p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script>
+    (() => {
+        const columns = Array.from(
+            document.querySelectorAll('.pipeline-column')
+        );
+
+        const maximum = Math.max(
+            1,
+            ...columns.map(column => Number(column.dataset.count))
+        );
+
+        columns.forEach(column => {
+            const count = Number(column.dataset.count);
+            column.style.height = `${count / maximum * 100}%`;
+        });
+
+        const segments = Array.from(
+            document.querySelectorAll('.source-segment')
+        );
+
+        const total = segments.reduce(
+            (sum, segment) => sum + Number(segment.dataset.count),
+            0
+        );
+
+        let offset = 0;
+
+        segments.forEach(segment => {
+            const count = Number(segment.dataset.count);
+            const percentage = total ? count / total * 100 : 0;
+
+            segment.setAttribute(
+                'stroke-dasharray',
+                `${percentage} ${100 - percentage}`
+            );
+
+            segment.setAttribute(
+                'stroke-dashoffset',
+                -offset
+            );
+
+            offset += percentage;
+        });
+    })();
+</script>
+
+{% endblock %}
